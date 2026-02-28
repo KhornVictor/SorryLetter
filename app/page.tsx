@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { type MouseEvent, useEffect, useRef, useState } from "react";
+import {YoutubePlayer} from "@/components/ui/youtubePlayer ";
 
 type SpawnedHeart = {
   id: number;
@@ -27,6 +28,16 @@ export default function Home() {
   const timeoutsRef = useRef<Set<number>>(new Set());
 
   useEffect(() => {
+    const redirectTimeoutId = window.setTimeout(() => {
+      router.push("/page/auth");
+    }, 6000);
+
+    return () => {
+      window.clearTimeout(redirectTimeoutId);
+    };
+  }, [router]);
+
+  useEffect(() => {
     return () => {
       for (const timeoutId of timeoutsRef.current) {
         window.clearTimeout(timeoutId);
@@ -35,37 +46,19 @@ export default function Home() {
     };
   }, []);
 
-  const spawnHeart = (x: number, y: number) => {
-    const id = nextIdRef.current++;
-    const size =
-      Math.floor(Math.random() * (MAX_HEART_SIZE - MIN_HEART_SIZE + 1)) +
-      MIN_HEART_SIZE;
-
-    setHearts((prev) => [...prev, { id, x, y, size }]);
-
-    const timeoutId = window.setTimeout(() => {
-      setHearts((prev) => prev.filter((heart) => heart.id !== id));
-      timeoutsRef.current.delete(timeoutId);
-    }, HEART_ANIMATION_MS);
-
-    timeoutsRef.current.add(timeoutId);
-  };
-
-  const handleMouseMove = (event: MouseEvent<HTMLElement>) => {
-    spawnHeart(event.clientX, event.clientY);
-  };
-
   return (
     <main className="heart-animation-page relative h-screen w-full overflow-hidden bg-[#080b1a] text-white">
-
-      <video
+      {/* <video
         src="/IMG_6126.mp4"
         className="h-full w-full object-cover"
         autoPlay
         muted
         playsInline
         onEnded={goToAuth}
-      />
+      /> */}
+      <div className="w-full h-full">
+        <YoutubePlayer videoId="ez4iFfLg3KM" />
+      </div>
 
       <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-[#0d1130]/20 via-[#070b20]/30 to-[#040613]/75" />
 
@@ -77,7 +70,8 @@ export default function Home() {
           RITH SOPHANITH
         </h1>
         <p className="mt-3 max-w-xl text-sm leading-6 text-white/80 md:text-base">
-          This website is a appology for all the times I have been a jerk to you.
+          This website is a appology for all the times I have been a jerk to
+          you.
         </p>
 
         <button

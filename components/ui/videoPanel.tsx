@@ -1,22 +1,10 @@
-type VideoPanelProps = {
-  title?: string;
-  videoSrc?: string;
-};
+import {YoutubePlayerWithOverlay} from "./youtubePlayer ";
 
-export default function VideoPanel({
-  title = "Our Memory Video",
-  videoSrc = "/VID20231029173544.mp4",
-}: VideoPanelProps) {
+
+export default function VideoPanel() {
   return (
     <div className="w-full h-full overflow-hidden">
-      <video
-        src={videoSrc}
-        className="aspect-video w-full h-full object-cover"
-        autoPlay
-        muted
-        loop
-        preload="metadata"
-      />
+      <YoutubePlayerWithOverlay videoId="Pl3j8gRkg1I" />
     </div>
   );
 }

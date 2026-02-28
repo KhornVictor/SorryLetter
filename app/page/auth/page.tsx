@@ -80,7 +80,6 @@ export default function AuthPage() {
 
   return (
     <main className="norothy-page h-screen bg-[#eef0ff] w-full relative overflow-hidden">
-      <div className="pointer-events-none absolute inset-0 z-70 heart-animation-bg" />
 
       <div className="pointer-events-none absolute inset-0 z-70">
         {hearts.map((heart) => (
