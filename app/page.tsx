@@ -1,65 +1,93 @@
+"use client";
+
+import { useRouter } from "next/navigation";
 import Image from "next/image";
+import { type MouseEvent, useEffect, useRef, useState } from "react";
+
+type SpawnedHeart = {
+  id: number;
+  x: number;
+  y: number;
+  size: number;
+};
+
+const HEART_ANIMATION_MS = 6000;
+const MIN_HEART_SIZE = 20;
+const MAX_HEART_SIZE = 100;
 
 export default function Home() {
+  const router = useRouter();
+
+  const goToAuth = () => {
+    router.push("/page/auth");
+  };
+
+  const [hearts, setHearts] = useState<SpawnedHeart[]>([]);
+  const nextIdRef = useRef(0);
+  const timeoutsRef = useRef<Set<number>>(new Set());
+
+  useEffect(() => {
+    return () => {
+      for (const timeoutId of timeoutsRef.current) {
+        window.clearTimeout(timeoutId);
+      }
+      timeoutsRef.current.clear();
+    };
+  }, []);
+
+  const spawnHeart = (x: number, y: number) => {
+    const id = nextIdRef.current++;
+    const size =
+      Math.floor(Math.random() * (MAX_HEART_SIZE - MIN_HEART_SIZE + 1)) +
+      MIN_HEART_SIZE;
+
+    setHearts((prev) => [...prev, { id, x, y, size }]);
+
+    const timeoutId = window.setTimeout(() => {
+      setHearts((prev) => prev.filter((heart) => heart.id !== id));
+      timeoutsRef.current.delete(timeoutId);
+    }, HEART_ANIMATION_MS);
+
+    timeoutsRef.current.add(timeoutId);
+  };
+
+  const handleMouseMove = (event: MouseEvent<HTMLElement>) => {
+    spawnHeart(event.clientX, event.clientY);
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <main className="heart-animation-page relative h-screen w-full overflow-hidden bg-[#080b1a] text-white">
+
+      <video
+        src="/IMG_6126.mp4"
+        className="h-full w-full object-cover"
+        autoPlay
+        muted
+        playsInline
+        onEnded={goToAuth}
+      />
+
+      <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-[#0d1130]/20 via-[#070b20]/30 to-[#040613]/75" />
+
+      <section className="absolute inset-0 flex flex-col items-center justify-end px-6 pb-12 text-center md:pb-16">
+        <p className="text-sm uppercase tracking-[0.28em] text-white/75">
+          Dear,
+        </p>
+        <h1 className="mt-3 font-serif text-4xl text-white md:text-6xl">
+          RITH SOPHANITH
+        </h1>
+        <p className="mt-3 max-w-xl text-sm leading-6 text-white/80 md:text-base">
+          This website is a appology for all the times I have been a jerk to you.
+        </p>
+
+        <button
+          type="button"
+          onClick={goToAuth}
+          className="mt-7 rounded-full border border-white/30 bg-white/15 px-6 py-2 text-sm font-medium text-white backdrop-blur-md transition hover:bg-white/25"
+        >
+          Skip Intro
+        </button>
+      </section>
+    </main>
   );
 }
